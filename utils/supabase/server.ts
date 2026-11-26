@@ -1,13 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { getSupabaseEnv } from './config';
 
 // عميل Supabase للاستخدام في Server Components و Route Handlers
+// يرمي خطأ واضحاً إذا كانت المتغيرات ناقصة؛ افحص isSupabaseConfigured قبل الاستدعاء
 export async function createClient() {
+  const { url, anonKey } = getSupabaseEnv();
   const cookieStore = await cookies();
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    anonKey,
     {
       cookies: {
         getAll() {

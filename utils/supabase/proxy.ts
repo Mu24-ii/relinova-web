@@ -1,11 +1,16 @@
 import { createServerClient } from '@supabase/ssr';
 import type { NextRequest, NextResponse } from 'next/server';
+import { getSupabaseEnv, isSupabaseConfigured } from './config';
 
 // تحديث جلسة Supabase (تجديد التوكن) على الاستجابة التي أنشأها next-intl
 export async function updateSession(request: NextRequest, response: NextResponse) {
+  // بدون متغيرات Supabase نتخطى الجلسة بدل إسقاط كل صفحات الموقع
+  if (!isSupabaseConfigured) return response;
+
+  const { url, anonKey } = getSupabaseEnv();
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    anonKey,
     {
       cookies: {
         getAll() {

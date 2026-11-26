@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, RefreshCw } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { isSupabaseConfigured } from '@/utils/supabase/config';
+import SupabaseConfigNotice from '../../components/SupabaseConfigNotice';
 
 function VerifyAccountContent({ locale }: { locale: string }) {
   const router = useRouter();
@@ -18,7 +20,6 @@ function VerifyAccountContent({ locale }: { locale: string }) {
   const [message, setMessage] = useState<string | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const supabase = createClient();
 
   // التعامل مع كتابة الأرقام والانتقال التلقائي بين المربعات الـ 6
   const handleChange = (value: string, index: number) => {
@@ -77,6 +78,7 @@ function VerifyAccountContent({ locale }: { locale: string }) {
     setError(null);
 
     try {
+      const supabase = createClient();
       const { error } = await supabase.auth.verifyOtp({
         email,
         token: otpCode,
@@ -109,6 +111,7 @@ function VerifyAccountContent({ locale }: { locale: string }) {
     setMessage(null);
 
     try {
+      const supabase = createClient();
       const { error } = await supabase.auth.resend({
         type: 'signup',
         email,
@@ -206,6 +209,10 @@ function VerifyAccountContent({ locale }: { locale: string }) {
 export default function VerifyAccountPage({ params }: { params: Promise<{ locale: string }> }) {
   const resolvedParams = React.use(params);
   const locale = resolvedParams.locale;
+
+  if (!isSupabaseConfigured) {
+    return <SupabaseConfigNotice locale={locale} />;
+  }
 
   return (
     <main className="min-h-screen bg-[#0B1628] flex items-center justify-center py-12 px-6 w-full text-white">

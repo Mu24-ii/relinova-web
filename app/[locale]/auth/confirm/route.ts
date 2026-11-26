@@ -1,6 +1,7 @@
 import { type EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { isSupabaseConfigured } from '@/utils/supabase/config';
 
 // يستقبل رابط التأكيد من بريد Supabase (احتياطي بجانب رمز الـ 6 أرقام)
 // الرابط المتوقع: /{locale}/auth/confirm?token_hash=...&type=signup
@@ -13,7 +14,7 @@ export async function GET(
   const token_hash = searchParams.get('token_hash');
   const type = searchParams.get('type') as EmailOtpType | null;
 
-  if (token_hash && type) {
+  if (token_hash && type && isSupabaseConfigured) {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash });
 

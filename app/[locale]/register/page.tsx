@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import { isSupabaseConfigured } from '@/utils/supabase/config';
+import SupabaseConfigNotice from '../../components/SupabaseConfigNotice';
 
 const COUNTRIES = [
   { ar: 'المملكة العربية السعودية', en: 'Saudi Arabia', code: '+966', placeholder: '5xxxxxxxx' },
@@ -50,7 +52,6 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
   const resolvedParams = use(params);
   const locale = resolvedParams.locale;
   const router = useRouter();
-  const supabase = createClient();
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -113,6 +114,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
 
     try {
       // التسجيل المباشر عبر Supabase مع التحقق من تكرار البريد
+      const supabase = createClient();
       const { data, error } = await supabase.auth.signUp({
         email: formData.email,
         password: formData.password,
@@ -158,6 +160,10 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
       setLoading(false);
     }
   };
+
+  if (!isSupabaseConfigured) {
+    return <SupabaseConfigNotice locale={locale} />;
+  }
 
   return (
     <main className="min-h-screen bg-[#0B1628] flex items-center justify-center py-12 px-6 w-full text-white" dir={locale === 'ar' ? 'rtl' : 'ltr'}>

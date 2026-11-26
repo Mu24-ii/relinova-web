@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
-import { createClient } from '@/utils/supabase/client'; 
+import { createClient } from '@/utils/supabase/client';
+import { isSupabaseConfigured } from '@/utils/supabase/config';
 import { useRouter } from 'next/navigation';
+import SupabaseConfigNotice from '../../components/SupabaseConfigNotice';
 
 export default function SignInPage() {
   const locale = useLocale();
   const isArabic = locale === 'ar';
   const router = useRouter();
-  const supabase = createClient();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,6 +24,7 @@ export default function SignInPage() {
     setLoading(true);
     setErrorMessage('');
 
+    const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password,
@@ -36,6 +38,10 @@ export default function SignInPage() {
       router.refresh();
     }
   };
+
+  if (!isSupabaseConfigured) {
+    return <SupabaseConfigNotice locale={locale} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#09111e] flex items-center justify-center px-6 py-12" dir={isArabic ? 'rtl' : 'ltr'}>

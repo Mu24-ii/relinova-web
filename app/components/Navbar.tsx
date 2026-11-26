@@ -7,6 +7,7 @@ import Image from 'next/image';
 import type { User } from '@supabase/supabase-js';
 import { Link, useRouter } from '@/i18n/routing';
 import { createClient } from '@/utils/supabase/client';
+import { isSupabaseConfigured } from '@/utils/supabase/config';
 import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar() {
@@ -19,6 +20,7 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
