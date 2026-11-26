@@ -2,10 +2,11 @@ import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { updateSession } from './utils/supabase/proxy';
 
 const handleI18nRouting = createMiddleware(routing);
 
-export default function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const maintenanceMode = false; // خليه true لوضع الصيانة، وfalse لإعادة فتح الموقع
 
   if (maintenanceMode) {
@@ -16,7 +17,7 @@ export default function middleware(request: NextRequest) {
     if (bypassToken === 'muteb123' || hasCookie) {
       const response = handleI18nRouting(request);
       response.cookies.set('relinova_admin', 'true', { maxAge: 60 * 60 * 24 });
-      return response;
+      return updateSession(request, response);
     }
 
     // صفحة الصيانة مطابقة تماماً لجدول ألوان الهوية (Navy & Metallic Gold)
@@ -95,9 +96,11 @@ export default function middleware(request: NextRequest) {
     );
   }
 
-  return handleI18nRouting(request);
+  return updateSession(request, handleI18nRouting(request));
 }
 
 export const config = {
-  matcher: ['/', '/(ar|en)/:path*']
+  // كل المسارات ما عدا: api وملفات Next الداخلية والملفات الثابتة (مثل .png)
+  // وصفحتا maintenance و expertise لأنهما خارج مجلد [locale]
+  matcher: ['/((?!api|_next|_vercel|maintenance|expertise|.*\\..*).*)']
 }

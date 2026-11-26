@@ -1,13 +1,41 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import Image from 'next/image';
-import { Link } from '@/i18n/routing';
+import type { User } from '@supabase/supabase-js';
+import { Link, useRouter } from '@/i18n/routing';
+import { createClient } from '@/utils/supabase/client';
 import LanguageSwitcher from './LanguageSwitcher';
 
 export default function Navbar() {
   const t = useTranslations('Navbar');
+  const locale = useLocale();
+  const isArabic = locale === 'ar';
+  const router = useRouter();
+
+  // حالة المستخدم الحالي من Supabase (تتحدث تلقائياً عند الدخول/الخروج)
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleSignOut = async () => {
+    await createClient().auth.signOut();
+    setUser(null);
+    router.replace('/');
+    router.refresh();
+  };
+
+  const displayName =
+    (user?.user_metadata?.first_name as string | undefined) || user?.email || '';
 
   // =====================================================================
   // تحكم كامل ومريح جداً في إظهار أو إخفاء أي رابط (true للإظهار، false للإخفاء)
@@ -78,6 +106,24 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
 
+          {user ? (
+            <>
+              {/* اسم المستخدم المسجّل */}
+              <span className="border border-[#D9A62E]/50 text-[#F2C75C] px-4 py-2 rounded-md text-[13px] shadow-md font-semibold max-w-[160px] truncate">
+                {displayName}
+              </span>
+
+              {/* زر تسجيل الخروج */}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="bg-[#D9A62E] hover:bg-[#F2C75C] transition-colors text-[#0B1628] font-bold px-4 py-2 rounded-md text-[13px] shadow-md cursor-pointer"
+              >
+                {isArabic ? 'تسجيل الخروج' : 'Sign Out'}
+              </button>
+            </>
+          ) : (
+          <>
           {/* زر تسجيل (إنشاء حساب جديد) */}
           <Link 
             href="/register" 
@@ -95,6 +141,8 @@ export default function Navbar() {
           >
             تسجيل الدخول
           </Link>
+          </>
+          )}
         </div>
       </div>
     </nav>

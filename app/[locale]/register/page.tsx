@@ -117,6 +117,7 @@ export default function RegisterPage({ params }: { params: Promise<{ locale: str
         email: formData.email,
         password: formData.password,
         options: {
+          emailRedirectTo: `${window.location.origin}/${locale}/auth/confirm`,
           data: {
             first_name: formData.firstName,
             last_name: formData.lastName,
